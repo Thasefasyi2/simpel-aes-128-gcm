@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Biodata</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+            background: #f4f6f8;
+        }
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 24px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            margin-bottom: 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+        button, a {
+            padding: 10px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-save {
+            background: #2563eb;
+            color: white;
+        }
+        .btn-back {
+            background: #6b7280;
+            color: white;
+        }
+        .flash {
+            padding: 12px;
+            margin-bottom: 20px;
+            background: #fee2e2;
+            color: #991b1b;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Edit Biodata</h1>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('update_biodata', biodata_id=item.id) }}" method="post" enctype="multipart/form-data">
+            <label>Nama</label>
+            <input type="text" name="nama" value="{{ item.nama }}" required>
+
+            <label>Umur</label>
+            <input type="number" name="umur" value="{{ item.umur }}" required>
+
+            <label>Alamat</label>
+            <input type="text" name="alamat" value="{{ item.alamat }}" required>
+
+            <p>PDF saat ini:
+                {% if item.pdf %}
+                    <a href="{{ url_for('uploaded_file', filename=item.pdf) }}" target="_blank">
+                        Lihat PDF
+                    </a>
+                {% else %}
+                    Tidak ada
+                {% endif %}
+            </p>
+            <label>Ganti PDF (jika ada yang perlu di ganti)</label>
+            <input type="file" name="pdf" accept="application/pdf">
+
+            <button type="submit" class="btn-save">Update</button>
+            <a href="{{ url_for('index') }}" class="btn-back">Kembali</a>
+        </form>
+    </div>
+</body>
+</html>

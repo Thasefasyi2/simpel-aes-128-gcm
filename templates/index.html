@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD Biodata Rahasia</title>
+    <style>
+    :root {
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --secondary: #64748b;
+    --danger: #ef4444;
+    --danger-hover: #dc2626;
+    --warning: #f59e0b;
+    --warning-hover: #d97706;
+    --success: #10b981;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    --radius: 12px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 40px 20px;
+        color: var(--text);
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    h1 {
+        color: white;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .subtitle {
+        color: rgba(255,255,255,0.9);
+        font-size: 0.95rem;
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .subtitle::before {
+        content: "🔒";
+    }
+
+    .main-grid {
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 24px;
+        align-items: start;
+    }
+
+    /* Card Styles */
+    .card {
+        background: var(--card);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-lg);
+        padding: 28px;
+        border: 1px solid var(--border);
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid var(--border);
+    }
+
+    .card-header h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text);
+    }
+
+    .card-header .icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, var(--primary), #7c3aed);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.2rem;
+    }
+
+    /* Form Styles */
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    label {
+        display: block;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text);
+        margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="file"] {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        background: var(--bg);
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: white;
+        box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    input[type="file"] {
+        padding: 10px;
+        cursor: pointer;
+    }
+
+    input[type="file"]::file-selector-button {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 6px;
+        margin-right: 12px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    input[type="file"]::file-selector-button:hover {
+        background: var(--primary-hover);
+    }
+
+    /* Button Styles */
+    .btn-add {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, var(--primary), #7c3aed);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .btn-add:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
+    }
+
+    /* Table Styles */
+    .table-container {
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 0.9rem;
+    }
+
+    thead {
+        background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+    }
+
+    th {
+        padding: 16px;
+        text-align: left;
+        font-weight: 600;
+        color: var(--text);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid var(--border);
+    }
+
+    th:first-child {
+        border-radius: 8px 0 0 0;
+    }
+
+    th:last-child {
+        border-radius: 0 8px 0 0;
+    }
+
+    td {
+        padding: 16px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+    }
+
+    tbody tr {
+        transition: background 0.2s;
+    }
+
+    tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    tbody tr:last-child td:first-child {
+        border-radius: 0 0 0 8px;
+    }
+
+    tbody tr:last-child td:last-child {
+        border-radius: 0 0 8px 0;
+    }
+
+    /* Action Buttons */
+    .btn-edit {
+        background: var(--warning);
+        color: white;
+        padding: 8px 14px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.2s;
+        margin-right: 8px;
+    }
+
+    .btn-edit:hover {
+        background: var(--warning-hover);
+        transform: translateY(-1px);
+    }
+
+    .btn-delete {
+        background: var(--danger);
+        color: white;
+        padding: 8px 14px;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .btn-delete:hover {
+        background: var(--danger-hover);
+        transform: translateY(-1px);
+    }
+
+    .pdf-link {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 12px;
+        background: rgba(79, 70, 229, 0.1);
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+    .pdf-link:hover {
+        background: rgba(79, 70, 229, 0.2);
+    }
+
+    /* Empty State */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+        font-size: 3rem;
+        margin-bottom: 16px;
+        opacity: 0.5;
+    }
+
+    /* Flash Message */
+    .flash {
+        background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+        color: #166534;
+        padding: 16px 20px;
+        border-radius: 10px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 500;
+        box-shadow: var(--shadow);
+        border-left: 4px solid var(--success);
+    }
+
+    /* Export Button */
+    .export-section {
+        margin-top: 24px;
+        text-align: right;
+    }
+
+    .btn-export {
+        background: white;
+        color: var(--primary);
+        border: 2px solid var(--primary);
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-export:hover {
+        background: var(--primary);
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.3);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .main-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        h1 {
+            font-size: 2rem;
+        }
+    }
+
+    /* Utility */
+    .inline-form {
+        display: inline;
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 4px 10px;
+        background: rgba(79, 70, 229, 0.1);
+        color: var(--primary);
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CRUD Biodata Rahasia</h1>
+        <p class="subtitle">Field <b>nama</b>, <b>umur</b>, dan <b>alamat</b> disimpan dalam keadaan terenkripsi AES-128 GCM di PostgreSQL.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <div class="main-grid">
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon">+</div>
+                    <h2>Tambah Data</h2>
+                </div>
+        <form action="{{ url_for('create_biodata') }}" method="post" enctype="multipart/form-data">
+            <label>Nama</label>
+            <input type="text" name="nama" required>
+
+            <label>Umur</label>
+            <input type="number" name="umur" required>
+
+            <label>Alamat</label>
+            <input type="text" name="alamat" required>
+
+            <label>Upload PDF</label>
+            <input type="file" name="pdf" accept="application/pdf" required>
+
+            <button type="submit" class="btn-add">Simpan</button>
+        </form>
+    </div>
+    
+    <div class="card">
+            <div class="card-header">
+                <div class="icon">#</div>
+                <h2>Daftar Data</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>ID</th>
+                            <th>Nama</th>
+                            <th>Umur</th>
+                            <th>Alamat</th>
+                            <th>Aksi</th>
+                            <th>PDF </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in data %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ item.id }}</td>
+                            <td>{{ item.nama }}</td>
+                            <td>{{ item.umur }}</td>
+                            <td>{{ item.alamat }}</td>
+                            <td>
+                                <a href="{{ url_for('edit_page', biodata_id=item.id) }}" class="btn-edit">Edit</a>
+
+                                <form action="{{ url_for('delete_biodata', biodata_id=item.id) }}" method="post" class="inline-form" onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                                    <button type="submit" class="btn-delete">Hapus</button>
+                                </form>
+                            </td>
+                            <td>
+                                {% if item.pdf %}
+                                    <a href="{{ url_for('uploaded_file', filename=item.pdf) }}" target="_blank">Lihat</a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+
+                        {% if not data %}
+                        <tr>
+                            <td colspan="6">Belum ada data.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        <a href="{{ url_for('export') }}">
+            <button type="button">Export Excel</button>
+        </a>
+    </div>
+</body>
+</html>
